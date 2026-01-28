@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  apache-php:
+    image: php-mysqli-container
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - 8001:80
+    networks:
+      - app-network
+  
+  mysql:
+    image: mysql
+    volumes:
+      - ./db:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    networks:
+      - app-network
+  
+  phpmyadmin:
+    image: phpmyadmin
+    environment:
+      PMA_HOST: mysql # uses the same mysql host highlighted in mysql service
+    ports:
+      - 8081:80
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+  
+networks:
+  app-network:
+    driver: bridge
